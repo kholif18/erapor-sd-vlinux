@@ -32,6 +32,10 @@ Thumbs.db
 # --- Docker volume PostgreSQL (jangan pernah ikut repo) ---
 pgdata/
 
+# --- Runtime Ravaa eRapor Helper (folder helper/) ---
+/helper/logs/
+/helper/data/
+
 # --- Artefak ekstraksi installer (lokal) ---
 /_extract/
 /_extract_www/

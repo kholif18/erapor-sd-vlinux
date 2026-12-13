@@ -1,0 +1,60 @@
+# ============================================================
+#  Ravaa eRapor Helper — instance khusus e-Rapor SD
+# ============================================================
+#  Helper dipakai HANYA untuk:
+#    - menambah guru lokal (tidak terdaftar di Dapodik)
+#    - mengubah guru pengampu mata pelajaran
+#    - mengubah wali kelas
+#
+#  Instance ini memakai database yang sama dengan bundle SD
+#  (host=erapor-sd-db, dbname=db_neweraporsd) dan berjalan
+#  berdampingan dengan helper SMP di port 8777.
+#
+#  Akses: http://localhost:8778/
+#  Prasyarat:
+#    1. Bundle SD sudah jalan (./run.sh) sehingga jaringan
+#       `erapor-sd` dan container `erapor-sd-db` ada.
+#    2. Image helper tersedia:
+#         docker image inspect ravaa-erapor-helper:2.20
+#       Bila belum ada, build dari repo helper:
+#         cd ../Ravaa-eRapor-Helper && docker compose build
+#       atau aktifkan baris `build:` di bawah lalu:
+#         HELPER_SRC=../../Ravaa-eRapor-Helper docker compose up -d --build
+# ============================================================
+
+services:
+  ravaa-erapor-sd-helper:
+    image: ravaa-erapor-helper:2.20
+    # Bila image belum ada, Compose akan build dari repo helper.
+    # Ganti HELPER_SRC ke path lokal untuk menghindari clone, mis.:
+    #   HELPER_SRC=../../Ravaa-eRapor-Helper docker compose up -d
+    build: ${HELPER_SRC:-https://github.com/kholif18/Ravaa-eRapor-Helper.git#main}
+    container_name: ravaa-erapor-sd-helper
+    restart: unless-stopped
+    ports:
+      - "8778:8777"
+    env_file:
+      - .env
+    environment:
+      TZ: Asia/Jakarta
+      HOST: 0.0.0.0
+      PORT: "8777"
+      LOG_FILE: /app/logs/app.log
+      SESSION_IDLE_MINUTES: "30"
+      SESSION_ABSOLUTE_HOURS: "12"
+      SESSION_FILE: /app/data/sessions.json
+      TARIK_SLEEP: "0.05"
+    volumes:
+      - ./logs:/app/logs
+      - ./data:/app/data
+    # Agar database Dapodik di host (port 5432) bisa dihubungi.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - erapor-sd
+
+# Jaringan yang dibuat oleh docker-compose.yml bundle SD.
+networks:
+  erapor-sd:
+    external: true
+    name: erapor-sd

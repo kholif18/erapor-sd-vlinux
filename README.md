@@ -130,6 +130,33 @@ Arti tiap bagian:
    ```
 3. Isi `ERAPOR_DSN` helper dengan nilai di atas, lalu jalankan helper.
 
+### Instance SD siap pakai (`helper/`)
+
+Folder [`helper/`](helper/) berisi konfigurasi helper **khusus SD** yang berjalan
+berdampingan dengan helper SMP:
+
+```bash
+cd helper
+docker compose up -d
+```
+
+- Akses: **http://localhost:8778** (helper SMP tetap di `8777`)
+- Container: `ravaa-erapor-sd-helper`
+- Jaringan: `erapor-sd` (sama dengan bundle ini)
+- DSN: `erapor-sd-db:55577/db_neweraporsd` — lihat `helper/.env`
+
+Cakupan yang dipakai untuk SD (sesuai kebutuhan sekolah):
+
+| Fitur | Keterangan |
+|---|---|
+| **Tambah guru lokal** | Guru yang tidak terdaftar di Dapodik; status *Pending (Lokal)* sampai diaktifkan |
+| **Guru pengampu mapel** | Ubah guru pada tiap baris pembelajaran |
+| **Wali kelas** | Ubah guru wali untuk tiap rombel |
+
+Perubahan langsung masuk ke database e-Rapor SD (tanpa impor/ekspor).
+Setelah menambah guru lokal, aktifkan gurunya lewat helper, lalu **logout–login**
+di e-Rapor SD agar daftar guru/mapel ter-refresh.
+
 ---
 
 ## 🧱 Arsitektur & Stack
@@ -160,7 +187,11 @@ Arti tiap bagian:
 ├── vendor/               # Dependency PHP (asli installer)
 ├── writable/             # Cache/log/session/uploads runtime
 ├── db-init/
-│   └── dberaporkemd2025.sql   # Dump PostgreSQL awal (di-import otomatis saat volume DB pertama dibuat)
+│   ├── dberaporkemd2025.sql   # Dump PostgreSQL awal (di-import otomatis saat volume DB pertama dibuat)
+│   └── 02-demo-sekolah.sql    # Seed sekolah demo (opsional, membuka menu lengkap)
+├── helper/               # Ravaa eRapor Helper instance SD (port 8778)
+│   ├── docker-compose.yml
+│   └── .env              # DSN ke erapor-sd-db / db_neweraporsd
 ├── docker-compose.yml    # Definisi service db + web
 ├── Dockerfile            # Image PHP 8.2-apache + ekstensi + ionCube
 ├── .env                  # Konfigurasi runtime (satu sumber nilai DB/port)
