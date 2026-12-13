@@ -1,0 +1,42 @@
+# ============================================================
+#  e-Rapor SD 2025.1 — Linux Bundle (.gitignore)
+#  Hanya artefak runtime yang dibuang; seluruh source ikut commit.
+# ============================================================
+
+# --- Log & sesi (dibuat aplikasi saat berjalan) ---
+/writable/logs/*
+!/writable/logs/index.html
+/writable/logs/admin/*
+!/writable/logs/admin/index.html
+/writable/logs/guru/*
+!/writable/logs/guru/index.html
+/writable/session/*
+!/writable/session/index.html
+/writable/cache/*
+!/writable/cache/index.html
+/writable/debugbar/*
+!/writable/debugbar/index.html
+*.log
+
+# --- Hasil generate rapor / ekspor (dibuat ulang oleh aplikasi) ---
+/public/pdf/20251/
+/public/pdf/TN_Transkrip/
+
+# --- Editor / OS ---
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# --- Docker volume PostgreSQL (jangan pernah ikut repo) ---
+pgdata/
+
+# --- Artefak ekstraksi installer (lokal) ---
+/_extract/
+/_extract_www/
+
+# --- Installer asli (terlalu besar untuk Git; unduh terpisah) ---
+Instaler_eRaporSD*.exe
+*.exe
+*.msi

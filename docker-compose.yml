@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:14-alpine
+    container_name: erapor-sd-db
+    command: postgres -p 55577
+    environment:
+      # Diambil dari file .env (satu sumber nilai, sama dengan database.default.*)
+      POSTGRES_DB: ${POSTGRES_DB:-db_neweraporsd}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rsp_2025*dev_rebornrapor#}
+    volumes:
+      - ./db-init:/docker-entrypoint-initdb.d
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "55577:55577" # PostgreSQL port mapped to host
+      - "8535:8535"   # Apache web port mapped to host (routed to web container)
+    restart: always
+    networks:
+      - erapor-sd
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: erapor-sd-web
+    network_mode: "service:db" # Share network stack with db (forces localhost:55577 connection to resolve to db container)
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - db
+    restart: always
+
+volumes:
+  pgdata:
+    driver: local
+
+# Jaringan bersama supaya proyek lain (mis. Ravaa eRapor Helper)
+# bisa langsung menghubungi container ini:
+#   networks:
+#     erapor-sd:
+#       external: true
+#       name: erapor-sd
+networks:
+  erapor-sd:
+    name: erapor-sd
+    driver: bridge
