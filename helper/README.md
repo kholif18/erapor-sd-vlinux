@@ -52,6 +52,26 @@ Untuk memakai checkout lokal (lebih cepat/offline):
 HELPER_SRC=../../Ravaa-eRapor-Helper docker compose up -d --build
 ```
 
+### Sinkron perubahan UI/UX dari helper SMP
+
+Kedua instance memakai **image yang sama**. Bila helper SMP diperbarui lalu di-push
+ke `origin/main`, rebuild instance SD supaya memakai source terbaru:
+
+```bash
+cd helper
+docker compose up -d --build   # build ulang dari origin/main + recreate container
+```
+
+Cek kecocokan source dengan container:
+
+```bash
+md5sum ../../Ravaa-eRapor-Helper/static/index.html \
+       ../../Ravaa-eRapor-Helper/static/assets/css/ravaa-console.css \
+       ../../Ravaa-eRapor-Helper/ops.py
+docker exec ravaa-erapor-sd-helper md5sum /app/static/index.html \
+       /app/static/assets/css/ravaa-console.css /app/ops.py
+```
+
 ## Catatan
 
 - UI helper masih memakai branding SMP dan dropdown "Diterima di Kelas" VII–IX.
